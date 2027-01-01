@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Niramaya Billing</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#eef4f2;margin:0;color:#173b34}main{max-width:850px;margin:auto;padding:16px}section,header{background:white;padding:16px;border-radius:14px;margin-bottom:12px}header{background:#12594b;color:white}h1,h2{margin:0 0 10px}input,select,button{font:inherit;padding:11px;border:1px solid #b8cbc5;border-radius:8px;width:100%;margin:4px 0}button{background:#12594b;color:white;cursor:pointer}button.alt{background:white;color:#12594b}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}small{color:#64766f}table{width:100%;border-collapse:collapse}td,th{padding:8px 3px;text-align:left;border-bottom:1px solid #ddd}td:last-child{text-align:right}#results button{text-align:left;background:#f3f8f6;color:#173b34}#results{max-height:250px;overflow:auto}#receipt{display:none}@media print{body{background:white}main>*{display:none!important}#receipt{display:block!important;color:black;padding:0}main{padding:0}}details{padding:12px 0;border-bottom:1px solid #ddd}summary{cursor:pointer} [hidden]{display:none!important}button{min-height:44px} @media(max-width:480px){main{padding:10px}section{padding:12px}.row{gap:6px}h1{font-size:24px}}.suggest{display:flex;gap:6px;align-items:center;border-bottom:1px solid #ddd}.suggest button:first-child{flex:1;min-width:0}.suggest button.quick{width:auto;flex:none;background:#12594b!important;color:white!important;font-size:13px}#results{max-height:340px} body{background:#f0f4f8;color:#172b42}main{max-width:960px}header{background:linear-gradient(120deg,#102d43,#087e80);padding:25px;box-shadow:0 8px 24px #173b3420}section{border:1px solid #e1e8ef;box-shadow:0 4px 16px #173b3408;padding:20px}button{background:#087e80;border:0;font-weight:600}button.alt{border:1px solid #cbd9df;color:#17656a}input,select{background:#f8fafc;border-color:#d6e0e8}h2{font-size:20px}.profit{background:#edf6f5;padding:16px;border-radius:10px;margin:12px 0}.profit h2{margin:6px 0}#sales{display:block;padding:12px 0 0} @media(max-width:480px){section{padding:14px}header{padding:20px}}body{background:#edf3f2;color:#153b35}main{max-width:850px}header{background:linear-gradient(135deg,#103e37,#176b5b);border-radius:22px;padding:25px}header h1{letter-spacing:-.8px;font-size:29px}section{border-radius:20px;border:1px solid #dce8e4;box-shadow:0 5px 18px #123d3410}h2{font-size:23px;letter-spacing:-.5px}button{background:#155e50;border-radius:12px;min-height:48px}button.alt{color:#155e50;border:1px solid #bfd4cc}input,select{border:1px solid #c8d9d3;border-radius:12px;background:#f9fbfa;min-height:48px}input:focus,select:focus{outline:2px solid #72b5a5;outline-offset:1px}#total{padding:15px;background:#e8f3ee;border-radius:12px}button.profitToggle{background:#fff;color:#155e50;border:1px dashed #8cb7aa}#sales{font-size:13px;color:#56736b} @media(max-width:480px){main{padding:12px}section{padding:15px}header{padding:22px}header h1{font-size:26px}} </style><main><header><h1>Niramaya Medical</h1>Mahaveer Chowk, Saharsa · Smart Billing Pro</header><section><div class="row"><button onclick="showTab(false)">Billing</button><button onclick="showTab(true)">Products</button></div><div class="row"><button onclick="extraTab('salt')">Composition</button><button onclick="extraTab('demand')">Demand</button><button onclick="extraTab('history')">History</button></div><strong id="sales"></strong></section><section id="extraPanel" hidden><h2 id="extraTitle"></h2><input id="extraSearch" placeholder="Search composition or enter demand" oninput="extraDraw()"><div id="extraResults"></div><button id="recordExtra" onclick="recordDemand($('extraSearch').value)">Record missing demand</button></section><section id="stockPanel" hidden><h2>Stock register</h2><button onclick="newMedicine()">+ Add New Medicine</button><div id="editor" hidden><h3 id="editorTitle"></h3><label>Medicine name<input id="en"></label><label>MRP per pack ₹<input id="ep" type="number" min="0" step=".01"></label><label>Composition, strength and form (verified)<input id="es"></label><label>Purchase cost per pack ₹<input id="ec" type="number" min="0" step=".01"></label><label>Stock packs<input id="eq" type="number" min="0" step="1"></label><label>Batch<input id="eb"></label><label>Expiry<input id="ee" type="month"></label><button onclick="commitMedicine()">Save medicine</button><button class="alt" onclick="$('editor').hidden=true">Cancel</button></div><div id="alerts"></div><label><input style="width:auto" type="checkbox" id="showHidden" onchange="stockDraw()"> Show archived products</label><input id="stockSearch" placeholder="Search stock" oninput="stockDraw()"><div id="stockList"></div><button onclick="backup()">Export backup</button><label>Restore backup<input type="file" accept="application/json" onchange="restore(this)"></label></section><section id="billPanel"><h2>New bill</h2><input id="customer" placeholder="Customer name"><input id="search" placeholder="Type medicine initials (e.g. Dol)" autocomplete="off"><small id="count"></small><button class="alt" onclick="recordDemand($('search').value)">Record missing medicine demand</button><div id="results"></div><input id="medicine" placeholder="Selected medicine / manual name"><div class="row"><label>Quantity<input id="qty" type="number" min="1" value="1"></label><label>Price ₹<input id="price" type="number" min="0" step=".01"></label></div><button onclick="add()">+ Add to cart</button></section><section id="cartPanel"><h2>Shopping cart</h2><div id="cart"></div><label>Discount type<select id="discountType" onchange="draw()"><option value="percent">Percentage (%)</option><option value="cash">Rupees (₹)</option></select></label><label>Discount<input id="discount" type="number" min="0" value="0" oninput="draw()"></label><div class="row"><button class="alt" onclick="$('discount').value=0;draw()">0%</button><button class="alt" onclick="$('discount').value=5;draw()">5%</button><button class="alt" onclick="$('discount').value=10;draw()">10%</button><button class="alt" onclick="$('discount').value=15;draw()">15%</button><button class="alt" onclick="$('discount').value=20;draw()">20%</button></div><h2 id="total"></h2><button class="alt profitToggle" onclick="toggleProfit(this,'profit')">◉ View Profit</button><div id="profit" class="profit" hidden></div><label>Payment<select id="payment"><option>Cash</option><option>UPI</option><option>Credit</option></select></label><button onclick="save(true)">Save & Print bill</button><button class="alt" onclick="save(false)">Save bill</button></section><section id="historyPanel"><h2>Bill history</h2><div id="report"></div><div id="history"></div></section><section><small>Catalogue transcribed from six purchase bills. Prices are per invoice pack; verify label before sale. Purchase costs seeded from six invoices (discount, GST and billed free quantities included; cash-cost basis). Verify pack and rates; current stock must be checked separately. Blank stock means unknown. Prescription medicines require pharmacist verification. Basic receipt, not GST tax invoice. Browser storage is device-specific and may be unavailable in iPhone file previews. Export backups regularly.</small></section><section id="receipt"></section></main><script>
+const raw=`Dolokind SP Tab|117.18
+Rabekind 20|81.66
+Ranidom MPS|130
+Ranidom O Syrup|177.36
+Alyvit Syrup|159.80
+Omnigel|67.34
+Omnigel Oint|150.97
+Lycobact LC Syrup|160.31
+Lycobact Syrup|171
+Glimestar PM1|103.01
+Glimestar PM2|128.89
+Glimestar M1|123.58
+Glimestar M2|177.88
+Metatime 1000 XR|38.83
+Dexorange Syrup|217.30
+Grilinctus DX Syrup|156.70
+Aptimust Syrup 200ml|155
+Aptimust Syrup 200ml variant|155
+Bisoheart 5|106.06
+Clonafit 0.25 MD|21.46
+Lycostar Syrup|299.46
+Nurokind Gold Syrup|169
+Asthakind DX Junior|83.02
+Asthakind DX Syrup|113.43
+Ketostar Soap|116.56
+Drutaflam Gel|149.73
+Amlokind 5|23.67
+Amlokind AT|61.18
+Bandy Plus|34.89
+Telmikind 40|62.27
+Telmikind AM|94.68
+Staylong Gel|132
+Super Condom|30
+Prega News|60
+Unwanted 72|76
+Hamamrkha 110ml|80
+Dadurin|35
+Vicks Chocolate|230
+Hansaplast|2.34
+Vicks 5gm|23
+Vicks 10gm|45
+Ostocalcium Syrup 200ml|208.04
+Horlicks 500gm|264
+Horlicks 1kg|440
+Bourn Vita 500gm|263
+Mentho Plus S|15
+Zandu Balm|46
+Kayam Churan 50gm|63
+Chyawanprash 1kg SPL|440
+Chyawanprash 500gm SPL|250
+Chyawanprash 250gm|99
+Vicks Inhaler|69
+Avil 25mg|13.66
+Revital H|110
+Zerodol SP|150.85
+Zerodol P|75.94
+Azithral 500|126.73
+Azithral 250|125.47
+Betnovate C Cream|80.30
+Betnovate N Cream|68.90
+Dettol 60ml|45.63
+Dettol 110ml|83.03
+Unienzyme|96.56
+Megapen 500|79
+Digene Tab|30.10
+Megapen Kid|32.75
+Ondem 4mg|55.20
+Meftal Spas|56.50
+Ampilox 500|188.80
+Neurobion Forte|47.53
+Pentids 8LA|48.68
+Pentids 4LA|27.37
+AD Oil 100ml|190
+DFO Gel 30gm|148.20
+Iodex Cream 10gm|50
+KTS Derm|118
+Derobin Oint 30gm|130.78
+Skinshine Cream 15g|154.50
+No Scars Cream 20gm|253
+Clobeta GM Oint|83
+Betadine Oint 15gm|132
+Itone Eye Drops 10ml|72
+Zentel Suspension 10ml|19.11
+Alvela Suspension 10ml|19.22
+Betadine Lotion 100ml|103.95
+Nicip Plus|67.13
+Cetirizine 10mg|20.16
+ORS Powder Galpha|22.72
+Relief Tab|49.50
+Omee 20mg|61.32
+Moov Spray large|186
+Moov Spray small|92
+Zalim Lotion|40
+Zalim Lotion Plus|40
+Benakof Syrup 100ml|110
+Digeplex Syrup 200ml|178.39
+Moov Oint 5gm|20
+Strepsils|3.50
+Trigan D|48.80
+Cyra D|51
+Montina L|90
+Karvol Plus|156.09
+A to Z NS Tab|190
+Omez 20mg|92.42
+Cypon Syrup 200ml|153.52
+Panthor Syrup 100ml|113
+Flexon Tab|35.25
+Flexon Suspension 60ml|47.45
+Combiflam Syrup 60ml|50.67
+Combiflam Tab|57.45
+Safi Syrup 200ml|120
+Safi Syrup 100ml|70
+Hempuspa S|267.15
+Fultos Syrup 200ml|213.96
+Fultos Syrup 100ml|129.87
+Liv 52 Syrup 200ml|234
+Liv 52 Syrup 100ml|140
+Cheri Syrup 200ml|210
+Alkacitron Syrup 100ml|141.15
+MOM Plus Syrup 100ml|140.63
+B Colen NS Syrup 200ml|176.19
+Milk of Magnesia|70
+Digene Gel 170ml|198.81
+Flagyl Syrup 60ml|33.05
+Dolar Syrup 60ml|105
+Tixylix Syrup 60ml|127.64
+Childryl Syrup 60ml|101.50
+O2 Syrup 60ml|85.50
+Otek AC Ear Drops|82.35
+Clot Tab|185.62
+Cetrine Tab|30.22
+Neosporin Oint 10gm|149
+Moov Oint 10gm|68
+Moov 20gm|123
+Ciplox D Eye Ear Drops|30.10
+Ciplox Eye Ear Drops 5ml|16.58
+Kayam Churn|115
+Pet Saffa Asmol|78
+Dolo 250 Syrup|42.84
+Dolo Drops 15ml|30.90
+Dolo 500mg|14.49
+Dolo 650mg|32.28
+Calpol 500mg|14.35
+Calpol 650mg|32.24
+Clavam 625mg|196.73
+Clavam Dry Syrup 30ml|66.15
+Clavam BID Syrup 30ml|65.10
+Clavam Drops 10ml|137.10
+Taxim O Dry Syrup 30ml|52.42
+Taxim O Drops 10ml|90.75
+Ascoril LS Drops 15ml|96
+Ascoril LS Syrup 100ml|158
+Aristozyme Syrup 200ml|166.25
+Aristozyme Drops 10ml|81.75
+Ondem Syrup 30ml|40.23
+Norfagyl Syrup 60ml|92.70
+A to Z Syrup 100ml|140
+A to Z Syrup 200ml|260
+A to Z Drops 30ml|145
+Grilinctus BM Syrup|131.70
+Grilinctus LS Syrup|136.80`;
+const data=raw.split('\n').map(x=>{let [n,p]=x.split('|');return {n,p:+p}});const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>Number(n).toFixed(2);let cart=[],hist=[],stock={};try{stock=JSON.parse(localStorage.getItem("niramayaStock")||"{}")}catch(e){};try{hist=JSON.parse(localStorage.getItem('niramayaV2')||'[]')}catch(e){}; $('count').textContent=data.length+' invoice catalogue entries';function searchDraw(){let q=$('search').value.toLowerCase().trim();$('results').replaceChildren();let matches=q?data.map((x,i)=>({x,i})).filter(({x,i})=>!stock[i]?.archived&&norm(x.n).includes(norm(q))).sort((a,b)=>Number(b.x.n.toLowerCase().startsWith(q))-Number(a.x.n.toLowerCase().startsWith(q))):[];$('count').textContent=q?matches.length+' matches':data.length+' invoice catalogue entries';for(let {x,i} of matches){let row=document.createElement('div');row.className='suggest';let label=document.createElement('button');label.type='button';label.textContent=x.n+' · MRP ₹'+money(x.p);label.onclick=()=>{$('medicine').value=x.n;$('price').value=x.p;$('qty').value=1};let plus=document.createElement('button');plus.type='button';plus.className='quick';plus.textContent='+ Add to cart';plus.onclick=()=>{$('medicine').value=x.n;$('price').value=x.p;$('qty').value=1;add(i)};row.append(label,plus);$('results').append(row)}}$('search').addEventListener('input',searchDraw);$('search').addEventListener('focus',searchDraw);
+function toggleProfit(btn,id){let panel=$(id);panel.hidden=!panel.hidden;btn.textContent=panel.hidden?'◉ View Profit':'Hide Profit';}function add(index){let n=$('medicine').value.trim(),q=+$('qty').value,p=+$('price').value;if(!n||!Number.isInteger(q)||q<1||$('price').value===''||p<0||!Number.isFinite(p))return alert('Check medicine, quantity and price');let k=Number.isInteger(index)?index:data.findIndex(x=>x.n===n);let v=stock[k];if(v?.archived)return alert('Archived product');if(v?.expiry&&v.expiry<new Date().toISOString().slice(0,7))return alert('Expired stock: do not sell');if(v&&v.qty!==undefined&&v.qty!==""&&Number(v.qty)<q+cart.filter(x=>x.k===k).reduce((a,x)=>a+x.q,0))return alert("Insufficient verified stock");let existing=cart.find(x=>x.k===k&&x.n===n&&x.p===p);if(existing)existing.q+=q;else cart.push({n,q,p,k,cost:v?.cost!==undefined&&v.cost!==""?Number(v.cost):null});$('medicine').value='';$('price').value='';$('qty').value=1;draw()}function totals(){let s=cart.reduce((a,x)=>a+x.q*x.p,0),d=$('discountType').value==='cash'?(s?Math.min(s,Math.max(0,+$('discount').value||0))/s*100:0):Math.max(0,Math.min(100,+$('discount').value||0));return {s,d,t:s*(1-d/100)}}function draw(){$('cart').innerHTML=cart.map((x,i)=>`<div class="row"><span>${esc(x.n)}<br><small>${x.q} × ₹${money(x.p)}</small></span><span>₹${money(x.q*x.p)}</span><button class="alt" onclick="cart.splice(${i},1);draw()">Remove</button></div>`).join('');$('total').textContent='Payable ₹'+money(totals().t);let known=cart.every(x=>x.cost!==null&&Number.isFinite(x.cost));let c=cart.reduce((a,x)=>a+x.q*(x.cost||0),0);$('profit').innerHTML='<small>OWNER ONLY · GROSS PROFIT</small><h2>'+(!cart.length?'₹0.00':known?'₹'+money(totals().t-c):'Cost data missing')+'</h2>'+ (known?'Purchase cost ₹'+money(c):'Profit unavailable until invoice purchase costs are verified')}function receipt(b){$('receipt').innerHTML=`<h2>Niramaya Medical</h2>Mahaveer Chowk, Saharsa<p>Receipt ${b.id} · ${esc(b.date)}<br>Customer: ${esc(b.customer)}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${b.items.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.q}</td><td>${money(x.p)}</td><td>${money(x.q*x.p)}</td></tr>`).join('')}</table><p>Subtotal ₹${money(b.s)}<br>Discount ${money(b.d)}%</p><h2>Total ₹${money(b.t)}</h2><p>Thank you!</p>`;window.print()}function save(print){if(!cart.length)return alert('Add medicine first');let b={id:Date.now(),date:new Date().toLocaleString(),customer:$('customer').value||'Cash customer',items:cart.slice(),...totals(),payment:$("payment").value};for(const x of cart){let v=stock[x.k];if(v&&v.qty!==undefined&&v.qty!==""&&Number(v.qty)<cart.filter(y=>y.k===x.k).reduce((a,y)=>a+y.q,0))return alert("Insufficient stock")}for(const x of cart){let v=stock[x.k];if(v&&v.qty!==undefined&&v.qty!=="")v.qty=Number(v.qty)-x.q;}hist.unshift(b);persistStock();try{localStorage.setItem('niramayaV2',JSON.stringify(hist))}catch(e){alert('Storage unavailable: bill retained only in this session')}cart=[];$('profit').hidden=true;document.querySelector("#cartPanel .profitToggle").textContent="◉ View Profit";$('customer').value='';$('discount').value=0;draw();historyDraw();if(print)receipt(b)}function historyDraw(){$("sales").textContent="Today sales ₹"+money(hist.filter(b=>new Date(b.id).toDateString()===new Date().toDateString()).reduce((a,b)=>a+b.t,0));$('history').innerHTML=hist.map((b,i)=>`<div class="row"><span>${esc(b.customer)}<br><small>${esc(b.date)}</small></span><span>₹${money(b.t)}<br><button class="alt profitToggle" onclick="toggleProfit(this,'hp${i}')">◉ View Profit</button><small hidden id="hp${i}">Profit: ${b.items.every(x=>Number.isFinite(x.cost))?"₹"+money(b.t-b.items.reduce((a,x)=>a+x.cost*x.q,0)):"Unknown"}</small></span><button class="alt" onclick="receipt(hist[${i}])">Print</button></div>`).join('')}function persistStock(){try{localStorage.setItem('niramayaStock',JSON.stringify(stock))}catch(e){alert('Stock storage unavailable; export backup')}}function showTab(v){$("extraPanel").hidden=true;$('stockPanel').hidden=!v;for(let id of ['billPanel','cartPanel','historyPanel'])$(id).hidden=v;if(v)stockDraw()}function stockDraw(){let q=$('stockSearch').value.toLowerCase();$('stockList').innerHTML=data.map((x,i)=>({x,i})).filter(({x})=>x.n.toLowerCase().includes(q)).map(({x,i})=>{let v=stock[i]||{};return `<details><summary>${esc(x.n)} · ₹${money(x.p)} · Stock: ${esc(v.qty??'Unknown')}</summary><label>Composition (verify pack)<input value="${esc(v.salt??seed[i]??'')}" onchange="edit(${i},'salt',this.value)"></label><label>Current packs<input type="number" min="0" step="1" value="${esc(v.qty??'')}" onchange="edit(${i},'qty',this.value)"></label><label>Purchase cost per pack<input type="number" min="0" step=".01" value="${esc(v.cost??'')}" onchange="edit(${i},'cost',this.value)"></label><label>Batch<input value="${esc(v.batch??'')}" onchange="edit(${i},'batch',this.value)"></label><label>Expiry<input type="month" value="${esc(v.expiry??'')}" onchange="edit(${i},'expiry',this.value)"></label></details>`}).join('')}function edit(i,k,v){if((k==='qty'||k==='cost')&&v!==''&&(!Number.isFinite(+v)||+v<0||(k==='qty'&&!Number.isInteger(+v))))return alert('Invalid value');stock[i]??={qty:''};stock[i][k]=v;persistStock()}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stock,hist,demand,catalogue:data})],{type:'application/json'}));a.download='niramaya-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(el){try{let v=JSON.parse(await el.files[0].text());if(!Array.isArray(v.hist)||!v.stock||typeof v.stock!=='object')throw Error();if(!confirm('Replace current stock and history?'))return;if(v.catalogue){if(!Array.isArray(v.catalogue)||v.catalogue.some(x=>typeof x.n!=='string'||!Number.isFinite(x.p)||x.p<0))throw Error();data.splice(0,data.length,...v.catalogue);persistCatalogue()}else{data.splice(0,data.length,...raw.split('\n').map(x=>{let [n,p]=x.split('|');return {n,p:+p}}));persistCatalogue()}stock=v.stock;hist=v.hist;demand=Array.isArray(v.demand)?v.demand:[];saveDemand();persistStock();localStorage.setItem('niramayaV2',JSON.stringify(hist));stockDraw();historyDraw()}catch(e){alert('Could not restore backup')}}
+const seed={1:'Rabeprazole 20 mg tablet',26:'Amlodipine 5 mg tablet',29:'Telmisartan 40 mg tablet',56:'Azithromycin 500 mg tablet',57:'Azithromycin 250 mg tablet',66:'Ondansetron 4 mg tablet',86:'Cetirizine 10 mg tablet',89:'Omeprazole 20 mg capsule',103:'Omeprazole 20 mg capsule',140:'Paracetamol 500 mg tablet',141:'Paracetamol 650 mg tablet',142:'Paracetamol 500 mg tablet',143:'Paracetamol 650 mg tablet',144:'Amoxicillin 500 mg + Clavulanic acid 125 mg tablet'};
+let demand=[],mode='salt';try{demand=JSON.parse(localStorage.getItem('niramayaDemand')||'[]')}catch(e){}
+function saveDemand(){try{localStorage.setItem('niramayaDemand',JSON.stringify(demand))}catch(e){alert('Storage unavailable; export backup')}}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')}
+function recordDemand(n){n=n.trim();if(!n)return alert('Enter medicine name first');let x=demand.find(x=>norm(x.name)===norm(n));if(x)x.count++;else demand.push({name:n,count:1});saveDemand();extraTab('demand')}
+function extraTab(m){mode=m;for(let id of ['stockPanel','billPanel','cartPanel','historyPanel'])$(id).hidden=true;$('extraPanel').hidden=m==='history';$('historyPanel').hidden=m!=='history';$('extraSearch').value='';$('extraTitle').textContent=m==='salt'?'Composition finder':'Missing medicine demand';extraDraw()}
+function extraDraw(){let q=$('extraSearch').value.trim();$('recordExtra').textContent=mode==='salt'?'Record missing composition demand':'Add missing medicine';if(mode==='demand'){$('extraResults').innerHTML=demand.map((x,i)=>`<div class="row"><span>${esc(x.name)}<br>Requests: ${x.count}</span><button onclick="demand[${i}].count++;saveDemand();extraDraw()">+1</button><button class="alt" onclick="demand.splice(${i},1);saveDemand();extraDraw()">Remove</button></div>`).join('')||'No demand recorded';return}let rows=data.map((x,i)=>({x,i,s:stock[i]?.salt??seed[i]??''})).filter(a=>!stock[a.i]?.archived&&a.s&&q&&norm(a.s).includes(norm(q)));$('extraResults').innerHTML='<p><small>Preliminary mappings only. Verify exact composition, strength, dosage form and pharmacist approval. Unmapped products can be edited in Products.</small></p>'+rows.map(({x,i,s})=>`<div class="row"><span>${esc(x.n)}<br><small>${esc(s)} · ₹${money(x.p)}</small></span><button onclick="saltAdd(${i})">Add to cart</button></div>`).join('')+(rows.length?'':'No mapped match');}
+function saltAdd(i){showTab(false);$('medicine').value=data[i].n;$('price').value=data[i].p;$('qty').value=1;add(i)}
+
+function persistCatalogue(){try{localStorage.setItem('niramayaCatalogueV6',JSON.stringify(data))}catch(e){alert('Catalogue storage unavailable; export backup now')}}
+try{let saved=JSON.parse(localStorage.getItem('niramayaCatalogueV6')||'null');if(Array.isArray(saved)&&saved.length>=161)data.splice(0,data.length,...saved)}catch(e){}
+const invoiceCosts = [["Dolokind SP Tab", "Dolokind SP Tab", 117.18, 80.9945], ["Rabekind 20", "Rabekind 20", 81.66, 52.2648], ["Ranidom MPS", "Ranidom MPS", 130.0, 89.8598], ["Ranidom O Syrup", "Ranidom O Syrup", 177.36, 122.5896], ["Alyvit Syrup", "Alyvit Syrup", 159.8, 111.4579], ["Omnigel", "Omnigel", 67.34, 43.1004], ["Omnigel Oint", "Omnigel Oint", 150.97, 96.6168], ["Lycobact LC Syrup", "Lycobact LC Syrup", 160.31, 123.1272], ["Lycobact Syrup", "Lycobact Syrup", 171.0, 131.3424], ["Glimestar PM1", "Glimestar PM1", 103.01, 79.1078], ["Glimestar PM2", "Glimestar PM2", 128.89, 98.9856], ["Glimestar M1", "Glimestar M1", 123.58, 94.9133], ["Glimestar M2", "Glimestar M2", 177.88, 136.6142], ["Metatime 1000 XR", "Metatime 1000 XR", 38.83, 29.8166], ["Dexorange Syrup", "Dexorange Syrup", 217.3, 150.2054], ["Grilinctus DX Syrup", "Grilinctus DX Syrup", 156.7, 100.2893], ["Aptimust Syrup 200ml", "Aptimust Syrup 200ml", 155.0, 99.2074], ["Aptimust Syrup 200ml variant", "Aptimust Syrup 200ml variant", 155.0, 99.1973], ["Bisoheart 5", "Bisoheart 5", 106.06, 81.4565], ["Clonafit 0.25 MD", "Clonafit 0.25 MD", 21.46, 15.1079], ["Lycostar Syrup", "Lycostar Syrup", 299.46, 191.6544], ["Nurokind Gold Syrup", "Nurokind Gold Syrup", 169.0, 108.1584], ["Asthakind DX Junior", "Asthakind DX Junior", 83.02, 48.5755], ["Asthakind DX Syrup", "Asthakind DX Syrup", 113.43, 66.785], ["Ketostar Soap", "Ketostar Soap", 116.56, 74.6021], ["Drutaflam Gel", "Drutaflam Gel", 149.73, 95.8272], ["Amlokind 5", "Amlokind 5", 23.67, 18.1742], ["Amlokind AT", "Amlokind AT", 61.18, 43.0678], ["Bandy Plus", "Bandy Plus", 34.89, 24.1134], ["Telmikind 40", "Telmikind 40", 62.27, 47.8195], ["Telmikind AM", "Telmikind AM", 94.68, 72.7171], ["Staylong Gel", "Staylong Gel", 132.0, 101.3746], ["Super Condom", "Super Condom", 30.0, 18.6077], ["Prega News", "Prega News", 60.0, 23.0378], ["Unwanted 72", "Unwanted 72", 76.0, 29.184], ["Amarshha 110ml", "Hamamrkha 110ml", 80.0, 45], ["Baidrin", "Dadurin", 35.0, 25], ["Vicks Chocolate", "Vicks Chocolate", 230.0, 190], ["Hansaplast", "Hansaplast", 2.34, 1.65], ["Vicks 5gm", "Vicks 5gm", 23.0, 18.2467], ["Vicks 10gm", "Vicks 10gm", 45.0, 36.3067], ["Ostocalcium Syrup 200ml", "Ostocalcium Syrup 200ml", 208.04, 168.2352], ["Horlicks 500gm", "Horlicks 500gm", 264.0, 244.9], ["Horlicks 1kg", "Horlicks 1kg", 440.0, 407.9], ["Bourn Vita 500gm", "Bourn Vita 500gm", 263.0, 243.9], ["Mentho Plus S", "Mentho Plus S", 15.0, 13.9], ["Zandu Balm", "Zandu Balm", 46.0, 42.6], ["Kayam Churan 50gm", "Kayam Churan 50gm", 63.0, 52], ["Chyawanprash 1kg SPL", "Chyawanprash 1kg SPL", 440.0, 373.9], ["Chyawanprash 500gm SPL", "Chyawanprash 500gm SPL", 250.0, 212.4], ["Chyawanprash 250gm", "Chyawanprash 250gm", 99.0, 83.5], ["Vicks Inhaler", "Vicks Inhaler", 69.0, 58.66], ["Avil 25mg", "Avil 25mg", 13.66, 11.0477], ["Revital H", "Revital H", 110.0, 90.0018], ["Zerodol SP", "Zerodol SP", 150.85, 117.1901], ["Zerodol P", "Zerodol P", 75.94, 59.0688], ["Azithral 500", "Azithral 500", 126.73, 98.5421], ["Azithral 250", "Azithral 250", 125.47, 97.02], ["Betnovate C Cream", "Betnovate C Cream", 80.3, 65.0013], ["Betnovate N Cream", "Betnovate N Cream", 68.9, 57.0011], ["Dettol 60ml", "Dettol 60ml", 45.63, 43.0009], ["Dettol 110ml", "Dettol 110ml", 83.03, 78.0016], ["Unienzyme", "Unienzyme", 96.56, 74.9549], ["Megapen 500", "Megapen 500", 79.0, 55.0308], ["Digene Tab", "Digene Tab", 30.1, 23.4461], ["Megapen Kid", "Megapen Kid", 32.75, 25.3613], ["Ondem 4mg", "Ondem 4mg", 55.2, 42.6989], ["Meftal Spas", "Meftal Spas", 56.5, 40.8845], ["Ampilox 500", "Ampilox 500", 188.8, 122.5526], ["Neurobion Forte", "Neurobion Forte", 47.53, 39.2112], ["Pentids 8LA", "Pentids 8LA", 48.68, 38.2032], ["Pentids 4LA", "Pentids 4LA", 27.37, 21.3293], ["AD Oil 100ml", "AD Oil 100ml", 190.0, 140.7672], ["DFO Gel 30gm", "DFO Gel 30gm", 148.2, 104.4288], ["Iodex Cream 10gm", "Iodex Cream 10gm", 50.0, 45.0009], ["KTS Derm", "KTS Derm", 118.0, 19.0004], ["Derobin Oint 30gm", "Derobin Oint 30gm", 130.78, 92.5546], ["Skinshine Cream 15g", "Skinshine Cream 15g", 154.5, 55.0011], ["No Scars Cream 20gm", "No Scars Cream 20gm", 253.0, 155.0031], ["Clobeta GM Oint", "Clobeta GM Oint", 83.0, 12.0002], ["Betadine Oint 15gm", "Betadine Oint 15gm", 132.0, 107.0093], ["Itone Eye Drops 10ml", "Itone Eye Drops 10ml", 72.0, 55.6013], ["Zentel Suspension 10ml", "Zentel Suspension 10ml", 19.11, 15.8155], ["Alvela Suspension 10ml", "Alvela Suspension 10ml", 19.22, 14.8781], ["Betadine Lotion 100ml", "Betadine Lotion 100ml", 103.95, 84.5712], ["Nicip Plus", "Nicip Plus", 67.13, 13.9003], ["Cetirizine 10mg", "Cetirizine 10mg", 20.16, 3.4501], ["ORS Powder Galpha", "ORS Powder Galpha", 22.72, 4.4601], ["Relief Tab", "Relief Tab", 49.5, 10.5002], ["Omee 20mg", "Omee 20mg", 61.32, 26.0005], ["Moov Spray large", "Moov Spray large", 186.0, 169.0034], ["Moov Spray small", "Moov Spray small", 92.0, 83.5017], ["Zalim Lotion", "Zalim Lotion", 40.0, 33.0007], ["Zalim Lotion Plus", "Zalim Lotion Plus", 40.0, 29.0006], ["Benakof Syrup 100ml", "Benakof Syrup 100ml", 110.0, 70.7818], ["Digeplex Syrup 200ml", "Digeplex Syrup 200ml", 178.39, 138.2069], ["Moov Oint 5gm", "Moov Oint 5gm", 20.0, 18.2504], ["Strepsils", "Strepsils", 3.5, 3.1201], ["Trigan D", "Trigan D", 48.8, 33.1632], ["Cyra D", "Cyra D", 51.0, 39.5741], ["Montina L", "Montina L", 90.0, 62.869], ["Karvol Plus", "Karvol Plus", 156.09, 108.7733], ["A to Z NS Tab", "A to Z NS Tab", 190.0, 147.4704], ["Omez 20mg", "Omez 20mg", 92.42, 71.6789], ["Cypon Syrup 200ml", "Cypon Syrup 200ml", 153.52, 108.3701], ["Panthor Syrup 100ml", "Panthor Syrup 100ml", 113.0, 70.1467], ["Flexon Tab", "Flexon Tab", 35.25, 27.3269], ["Flexon Suspension 60ml", "Flexon Suspension 60ml", 47.45, 36.8424], ["Combiflam Syrup 60ml", "Combiflam Syrup 60ml", 50.67, 38.9995], ["Combiflam Tab", "Combiflam Tab", 57.45, 44.6141], ["Safi Syrup 200ml", "Safi Syrup 200ml", 120.0, 90.8208], ["Safi Syrup 100ml", "Safi Syrup 100ml", 70.0, 53.9179], ["Hempuspa S", "Hempuspa S", 267.15, 218.0304], ["Fultos Syrup 200ml", "Fultos Syrup 200ml", 213.96, 149.4662], ["Fultos Syrup 100ml", "Fultos Syrup 100ml", 129.87, 89.8027], ["Liv 52 Syrup 200ml", "Liv 52 Syrup 200ml", 234.0, 181.3392], ["Liv 52 Syrup 100ml", "Liv 52 Syrup 100ml", 140.0, 108.6221], ["Cheri Syrup 200ml", "Cheri Syrup 200ml", 210.0, 130.3949], ["Alkacitron Syrup 100ml", "Alkacitron Syrup 100ml", 141.15, 109.5595], ["MOM Plus Syrup 100ml", "MOM Plus Syrup 100ml", 140.63, 108.9749], ["B Colen NS Syrup 200ml", "B Colen NS Syrup 200ml", 176.19, 113.1379], ["Milk of Magnesia", "Milk of Magnesia", 70.0, 54.0288], ["Digene Gel 170ml", "Digene Gel 170ml", 198.81, 153.1152], ["Flagyl Syrup 60ml", "Flagyl Syrup 60ml", 33.05, 25.6435], ["Dolar Syrup 60ml", "Dolar Syrup 60ml", 105.0, 70.4794], ["Tixylix Syrup 60ml", "Tixylix Syrup 60ml", 127.64, 98.6832], ["Childryl Syrup 60ml", "Childryl Syrup 60ml", 101.5, 67.9594], ["O2 Syrup 60ml", "O2 Syrup 60ml", 85.5, 55.319], ["Otek AC Ear Drops", "Otek AC Ear Drops", 82.35, 63.7661], ["Clot Tab", "Clot Tab", 185.62, 128.6914], ["Cetrine Tab", "Cetrine Tab", 30.22, 23.4461], ["Neosporin Oint 10gm", "Neosporin Oint 10gm", 149.0, 114.8112], ["Moov Oint 10gm", "Moov Oint 10gm", 68.0, 59.0012], ["Moov 20gm", "Moov 20gm", 123.0, 107.9022], ["Ciplox D Eye Ear Drops", "Ciplox D Eye Ear Drops", 30.1, 23.3453], ["Ciplox Eye Ear Drops 5ml", "Ciplox Eye Ear Drops 5ml", 16.58, 12.7915], ["Kayam Churn", "Kayam Churn", 115.0, 101.002], ["Pet Saffa Asmol", "Pet Saffa Asmol", 78.0, 67.1113], ["Dolo 250 Syrup", "Dolo 250 Syrup", 42.84, 27.4596], ["Dolo Drops 15ml", "Dolo Drops 15ml", 30.9, 24.0977], ["Dolo 500mg", "Dolo 500mg", 14.49, 11.7331], ["Dolo 650mg", "Dolo 650mg", 32.28, 20.8757], ["Calpol 500mg", "Calpol 500mg", 14.35, 11.0477], ["Calpol 650mg", "Calpol 650mg", 32.24, 22.3978], ["Clavam 625mg", "Clavam 625mg", 196.73, 127.2499], ["Clavam Dry Syrup 30ml", "Clavam Dry Syrup 30ml", 66.15, 42.719], ["Clavam BID Syrup 30ml", "Clavam BID Syrup 30ml", 65.1, 42.4307], ["Clavam Drops 10ml", "Clavam Drops 10ml", 137.1, 88.1194], ["Taxim O Dry Syrup 30ml", "Taxim O Dry Syrup 30ml", 52.42, 40.6829], ["Taxim O Drops 10ml", "Taxim O Drops 10ml", 90.75, 70.1568], ["Ascoril LS Drops 15ml", "Ascoril LS Drops 15ml", 96.0, 69.5218], ["Ascoril LS Syrup 100ml", "Ascoril LS Syrup 100ml", 158.0, 113.5411], ["Aristozyme Syrup 200ml", "Aristozyme Syrup 200ml", 166.25, 128.7115], ["Aristozyme Drops 10ml", "Aristozyme Drops 10ml", 81.75, 63.4032], ["Ondem Syrup 30ml", "Ondem Syrup 30ml", 40.23, 31.2077], ["Norfagyl Syrup 60ml", "Norfagyl Syrup 60ml", 92.7, 71.9309], ["A to Z Syrup 100ml", "A to Z Syrup 100ml", 140.0, 97.0603], ["A to Z Syrup 200ml", "A to Z Syrup 200ml", 260.0, 180.5328], ["A to Z Drops 30ml", "A to Z Drops 30ml", 145.0, 112.5533], ["Grilinctus BM Syrup", "Grilinctus BM Syrup", 131.7, 93.7541], ["Grilinctus LS Syrup", "Grilinctus LS Syrup", 136.8, 97.3526]];
+for(let i=0;i<invoiceCosts.length;i++){let [oldName,newName,mrp,cost]=invoiceCosts[i];if(!data[i]||![oldName,newName].includes(data[i].n))continue;if(data[i].n===oldName&&oldName!==newName){data[i].n=newName;data[i].p=mrp;}stock[i]??={};if(stock[i].cost===undefined||stock[i].cost===null||stock[i].cost==='')stock[i].cost=cost;}
+let editing=-1;
+function newMedicine(i=-1){editing=i;let x=data[i]||{},v=stock[i]||{};$('editor').hidden=false;$('editorTitle').textContent=i<0?'Add new medicine':'Edit medicine';for(let [id,val] of Object.entries({en:x.n,ep:x.p,es:v.salt??seed[i],ec:v.cost,eq:v.qty,eb:v.batch,ee:v.expiry}))$(id).value=val??'';$('editor').scrollIntoView({behavior:'smooth'})}
+function commitMedicine(){let n=$('en').value.trim(),p=Number($('ep').value),q=$('eq').value,c=$('ec').value;if(!n||$('ep').value===''||!Number.isFinite(p)||p<0||(q!==''&&(!Number.isInteger(+q)||+q<0))||(c!==''&&(!Number.isFinite(+c)||+c<0)))return alert('Check name, price, stock and cost');if(data.some((x,i)=>i!==editing&&norm(x.n)===norm(n))&&!confirm('Similar name already exists. Add anyway?'))return;let i=editing<0?data.length:editing;if(cart.some(x=>x.k===i))return alert('Remove this item from cart before editing');data[i]={n,p};stock[i]={...stock[i],salt:$('es').value.trim(),qty:q,cost:c,batch:$('eb').value,expiry:$('ee').value};persistCatalogue();persistStock();$('editor').hidden=true;stockDraw();searchDraw()}
+function archive(i){if(cart.some(x=>x.k===i))return alert('Remove item from cart first');stock[i]??={qty:''};stock[i].archived=!stock[i].archived;persistStock();stockDraw();searchDraw()}
+stockDraw=function(){let q=norm($('stockSearch').value),now=new Date(),month=now.toISOString().slice(0,7),next=new Date(now.getFullYear(),now.getMonth()+4,1).toISOString().slice(0,7);let active=data.map((x,i)=>({x,i,v:stock[i]||{}})).filter(a=>!a.v.archived);let low=active.filter(a=>a.v.qty!==undefined&&a.v.qty!==''&&+a.v.qty<=3),exp=active.filter(a=>a.v.expiry&&a.v.expiry<next);$('alerts').innerHTML=`<p><strong>${active.length} active products</strong> · Low stock (≤3 packs): ${low.length} · Expired / near expiry: ${exp.length}</p><details><summary>View alerts</summary>${low.map(a=>esc(a.x.n)+' — '+esc(a.v.qty)+' packs').join('<br>')}<hr>${exp.map(a=>esc(a.x.n)+' — '+esc(a.v.expiry)).join('<br>')}</details>`;$('stockList').innerHTML=data.map((x,i)=>({x,i,v:stock[i]||{}})).filter(a=>norm(a.x.n).includes(q)&&(!a.v.archived||$('showHidden').checked)).map(({x,i,v})=>`<details><summary>${esc(x.n)} · ₹${money(x.p)} · ${v.archived?'Archived':esc(v.qty===''||v.qty===undefined?'Unknown stock':v.qty+' packs')}</summary><p>${esc(v.salt??seed[i]??'Composition not entered')}<br>Batch: ${esc(v.batch||'—')} · Expiry: ${esc(v.expiry||'—')}</p><div class="row"><button onclick="newMedicine(${i})">Edit / restock</button><button class="alt" onclick="archive(${i})">${v.archived?'Restore':'Archive'}</button></div></details>`).join('')};
+const oldHistoryDraw=historyDraw;historyDraw=function(){oldHistoryDraw();let today=hist.filter(b=>new Date(b.id).toDateString()===new Date().toDateString()),known=today.filter(b=>b.items.every(x=>x.cost!==null&&x.cost!==undefined&&Number.isFinite(x.cost)));$('report').innerHTML=`<p>Today: ${today.length} bills · Sales ₹${money(today.reduce((a,b)=>a+b.t,0))}</p><button class="alt profitToggle" onclick="toggleProfit(this,'dailyProfit')">◉ View Profit</button><p id="dailyProfit" hidden>Estimated gross profit (cost-known bills only): ₹${money(known.reduce((a,b)=>a+b.t-b.items.reduce((c,x)=>c+x.cost*x.q,0),0))}<br><small>${today.length-known.length} bills excluded from profit (missing cost). Before overheads/tax.</small></p>`};
+document.querySelectorAll('#cartPanel .row button').forEach(b=>{if(b.textContent.endsWith('%'))b.addEventListener('click',()=>{$('discountType').value='percent';draw()})});searchDraw();draw();historyDraw();</script></html>
